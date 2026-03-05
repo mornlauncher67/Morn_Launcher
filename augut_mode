@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Morn Launcher | Premium</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --bg: #000;
+            --white: #fff;
+            --gray: rgba(255, 255, 255, 0.4);
+            --glass: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.1);
+            --accent-blue: #3b82f6;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: default; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--white); overflow-x: hidden; }
+
+        /* --- BACKGROUND (Small Cubes) --- */
+        #cubesContainer {
+            position: fixed; inset: 0; z-index: -1;
+            perspective: 800px;
+            background: radial-gradient(circle at center, #0a0a0a 0%, #000 100%);
+        }
+        .cube { position: absolute; width: 18px; height: 18px; transform-style: preserve-3d; }
+        .face { position: absolute; width: 100%; height: 100%; background: rgba(255, 255, 255, 0.01); border: 0.5px solid rgba(255, 255, 255, 0.08); }
+        .front  { transform: rotateY(0deg) translateZ(9px); }
+        .back   { transform: rotateY(180deg) translateZ(9px); }
+        .right  { transform: rotateY(90deg) translateZ(9px); }
+        .left   { transform: rotateY(-90deg) translateZ(9px); }
+        .top    { transform: rotateX(90deg) translateZ(9px); }
+        .bottom { transform: rotateX(-90deg) translateZ(9px); }
+
+        /* --- SIDEBAR ICONS --- */
+        .sidebar {
+            position: fixed; left: 0; top: 0;
+            width: 70px; height: 100vh;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--border);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 35px; z-index: 100;
+        }
+        .nav-icon {
+            color: var(--gray);
+            transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 12px;
+        }
+        .nav-icon:hover, .nav-icon.active {
+            color: var(--white);
+            background: var(--glass);
+            transform: scale(1.1);
+        }
+
+        /* --- SECTIONS --- */
+        section { padding-left: 90px; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .container { max-width: 1200px; width: 100%; padding: 40px; }
+        
+        /* --- HERO & ROBOT --- */
+        .hero-layout { display: grid; grid-template-columns: 1.2fr 1fr; gap: 60px; align-items: center; }
+        h1 { font-size: 5.5rem; font-weight: 800; letter-spacing: -2px; margin-bottom: 10px; }
+        
+        .robot-container { perspective: 1000px; display: flex; justify-content: center; }
+        .robot { width: 220px; height: 180px; position: relative; transform-style: preserve-3d; transition: transform 0.1s ease-out; cursor: pointer; }
+        .robot-head {
+            width: 180px; height: 140px; background: rgba(255, 255, 255, 0.03);
+            border: 2px solid var(--white); border-radius: 40px;
+            display: flex; align-items: center; justify-content: center; gap: 25px;
+            box-shadow: 0 0 40px rgba(255,255,255,0.05);
+        }
+        .eye { width: 30px; height: 40px; background: var(--white); border-radius: 50%; box-shadow: 0 0 15px var(--white); transition: 0.1s, height 0.1s; }
+        .robot-head.blink .eye { height: 2px; }
+
+        /* --- CONTACTS --- */
+        .contact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-top: 30px; }
+        .contact-card {
+            background: var(--glass); border: 1px solid var(--border);
+            padding: 30px; border-radius: 24px; text-decoration: none; color: white;
+            display: flex; align-items: center; gap: 20px; transition: 0.3s;
+            cursor: pointer;
+        }
+        .contact-card:hover { border-color: var(--white); background: rgba(255,255,255,0.1); transform: translateY(-5px); }
+        .contact-card i { color: var(--gray); }
+        .contact-card:hover i { color: var(--white); }
+
+        /* --- STORE --- */
+        .store-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; }
+        .card { background: var(--glass); border: 1px solid var(--border); padding: 50px; border-radius: 35px; text-align: center; }
+        .price { font-size: 3rem; font-weight: 800; margin: 20px 0; }
+        .buy-btn { width: 100%; padding: 18px; background: var(--white); border: none; border-radius: 15px; font-weight: 800; cursor: pointer; transition: 0.3s; }
+        .buy-btn:hover { box-shadow: 0 0 30px rgba(255,255,255,0.2); transform: scale(1.02); }
+
+    </style>
+</head>
+<body>
+
+    <div id="cubesContainer"></div>
+
+    <nav class="sidebar">
+        <div class="nav-icon active" onclick="scrollToSection('hero')" title="Home"><i data-lucide="home"></i></div>
+        <div class="nav-icon" onclick="scrollToSection('store')" title="Store"><i data-lucide="shopping-cart"></i></div>
+        <div class="nav-icon" onclick="scrollToSection('contacts')" title="Contacts"><i data-lucide="message-circle"></i></div>
+    </nav>
+
+    <section id="hero">
+        <div class="container hero-layout">
+            <div>
+                <p style="color: var(--gray); font-weight: 600; letter-spacing: 2px;">V2.0 STABLE</p>
+                <h1>MORN<br>LAUNCHER</h1>
+                <p style="color: var(--gray); max-width: 400px; font-size: 1.1rem;">Superior optimization for your gaming experience. Built for speed, designed for you.</p>
+            </div>
+            <div class="robot-container">
+                <div class="robot" id="robot" onclick="blinkRobot()">
+                    <div class="robot-head" id="head">
+                        <div class="eye"></div>
+                        <div class="eye"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="store">
+        <div class="container">
+            <h2 style="font-size: 3rem; margin-bottom: 40px;">PRICING</h2>
+            <div class="store-grid">
+                <div class="card">
+                    <h3>LITE</h3>
+                    <div class="price">$9.99</div>
+                    <button class="buy-btn">PURCHASE</button>
+                </div>
+                <div class="card">
+                    <h3>ULTRA</h3>
+                    <div class="price">$19.99</div>
+                    <button class="buy-btn">PURCHASE</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contacts">
+        <div class="container">
+            <h2 style="font-size: 3rem; margin-bottom: 10px;">GET IN TOUCH</h2>
+            <p style="color: var(--gray); margin-bottom: 40px;">Join our community or watch latest updates.</p>
+            <div class="contact-grid">
+                <a href="https://t.me/yourlink" target="_blank" class="contact-card">
+                    <i data-lucide="send" size="32"></i>
+                    <div>
+                        <div style="font-weight: 800;">TELEGRAM</div>
+                        <div style="font-size: 0.8rem; color: var(--gray);">Latest news & support</div>
+                    </div>
+                </a>
+                <a href="https://youtube.com/yourlink" target="_blank" class="contact-card">
+                    <i data-lucide="youtube" size="32"></i>
+                    <div>
+                        <div style="font-weight: 800;">YOUTUBE</div>
+                        <div style="font-size: 0.8rem; color: var(--gray);">Showcases & tutorials</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Ініціалізація іконок
+        lucide.createIcons();
+
+        // 3D Robot Movement
+        const robot = document.getElementById('robot');
+        const head = document.getElementById('head');
+        
+        document.addEventListener('mousemove', (e) => {
+            const x = (window.innerWidth / 2 - e.pageX) / 25;
+            const y = (window.innerHeight / 2 - e.pageY) / 25;
+            robot.style.transform = `rotateY(${-x}deg) rotateX(${y}deg)`;
+            
+            document.querySelectorAll('.eye').forEach(eye => {
+                eye.style.transform = `translate(${-x/1.5}px, ${-y/1.5}px)`;
+            });
+        });
+
+        function blinkRobot() {
+            head.classList.add('blink');
+            setTimeout(() => head.classList.remove('blink'), 150);
+        }
+
+        // Cubes Animation (60 particles)
+        function initCubes() {
+            const container = document.getElementById('cubesContainer');
+            const cubes = [];
+            for (let i = 0; i < 60; i++) {
+                const wrap = document.createElement('div');
+                wrap.className = 'cube';
+                ['front', 'back', 'right', 'left', 'top', 'bottom'].forEach(f => {
+                    const div = document.createElement('div');
+                    div.className = `face ${f}`; wrap.appendChild(div);
+                });
+                container.appendChild(wrap);
+                cubes.push({
+                    el: wrap,
+                    x: Math.random() * 100, y: Math.random() * 100, z: Math.random() * 400 - 200,
+                    vx: (Math.random() - 0.5) * 0.03, vy: (Math.random() - 0.5) * 0.03,
+                    rx: Math.random() * 360, ry: Math.random() * 360, rvx: Math.random() * 0.5, rvy: Math.random() * 0.5
+                });
+            }
+            function animate() {
+                cubes.forEach(c => {
+                    c.x += c.vx; c.y += c.vy; c.rx += c.rvx; c.ry += c.rvy;
+                    if (c.x > 105) c.x = -5; if (c.x < -5) c.x = 105;
+                    if (c.y > 105) c.y = -5; if (c.y < -5) c.y = 105;
+                    c.el.style.transform = `translate3d(${c.x}vw, ${c.y}vh, ${c.z}px) rotateX(${c.rx}deg) rotateY(${c.ry}deg)`;
+                });
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Active state on scroll
+        window.onscroll = () => {
+            const sections = ['hero', 'store', 'contacts'];
+            sections.forEach(s => {
+                const el = document.getElementById(s);
+                if (window.scrollY >= el.offsetTop - 300) {
+                    document.querySelectorAll('.nav-icon').forEach(icon => {
+                        const target = icon.getAttribute('onclick').match(/'([^']+)'/)[1];
+                        icon.classList.toggle('active', target === s);
+                    });
+                }
+            });
+        };
+
+        window.onload = initCubes;
+    </script>
+</body>
+</html>
